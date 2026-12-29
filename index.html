@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bilingual Stripe Billing Portal — Abonnements bilingues EN / FR</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230F172A'/><rect x='6' y='9' width='20' height='14' rx='2.5' fill='none' stroke='%23fff' stroke-width='2'/><path d='M6 14h20' stroke='%23fff' stroke-width='2'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M4 10h16M8 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-en">NordicPay Billing &mdash; Simultaneous Bilingual Flow</div>
+          <div class="brand-fr">Facturation Stripe &mdash; Parcours bilingue simultan&eacute; (EN + FR)</div>
+        </div>
+      </div>
+
+      <nav class="step-tabs" aria-label="Billing flow navigation">
+        <button class="tab-btn active" data-tab="plans" type="button">
+          <span class="en">1. Plans &amp; Access</span>
+          <span class="fr">1. Forfaits et acc&egrave;s</span>
+        </button>
+        <button class="tab-btn" data-tab="checkout" type="button">
+          <span class="en">2. Checkout</span>
+          <span class="fr">2. Paiement</span>
+        </button>
+        <button class="tab-btn" data-tab="portal" type="button">
+          <span class="en">3. Portal &amp; Stripe Spec</span>
+          <span class="fr">3. Portail et architecture</span>
+        </button>
+      </nav>
+
+      <div class="active-sub-pill" id="headerPlanPill"></div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <!-- TAB 1: PLANS & FEATURE ACCESS GATING -->
+    <section id="tab-plans" class="tab-panel active">
+      <div class="hero-bar">
+        <div class="hero-copy">
+          <h1>
+            <span class="en-line">Choose your recurring subscription plan</span>
+            <span class="fr-line">Choisissez votre forfait d&rsquo;abonnement r&eacute;current</span>
+          </h1>
+          <p class="lead-bilingual">
+            <span class="en">Every screen displays English and French simultaneously, with Stripe automatic renewals and instant feature access control.</span>
+            <span class="fr">Chaque &eacute;cran affiche l&rsquo;anglais et le fran&ccedil;ais simultan&eacute;ment, avec renouvellement automatique Stripe et contr&ocirc;le d&rsquo;acc&egrave;s instantan&eacute;.</span>
+          </p>
+        </div>
+
+        <div class="billing-toggle-box" role="group" aria-label="Billing interval">
+          <button id="intervalMonthly" class="interval-btn active" type="button">
+            <span class="en">Monthly</span>
+            <span class="fr">Mensuel</span>
+          </button>
+          <button id="intervalAnnual" class="interval-btn" type="button">
+            <span class="en">Annual (-20%)</span>
+            <span class="fr">Annuel (-20 %)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Tier Cards -->
+      <div id="plansGrid" class="plans-grid"></div>
+
+      <!-- Live Feature Access Gating Sandbox -->
+      <div class="gate-section">
+        <div class="section-title-row">
+          <div>
+            <h2>
+              <span class="en-line">Live Feature Access Gating</span>
+              <span class="fr-line">Contr&ocirc;le d&rsquo;acc&egrave;s aux fonctionnalit&eacute;s en direct</span>
+            </h2>
+            <p class="sub-bilingual">
+              <span class="en">Click any service below to test how Stripe subscription entitlements unlock or restrict features in real time.</span>
+              <span class="fr">Cliquez sur un service ci-dessous pour tester le d&eacute;verrouillage ou la restriction selon votre abonnement Stripe actif.</span>
+            </p>
+          </div>
+          <div id="gateStatusBadge" class="gate-status-badge"></div>
+        </div>
+        <div id="featureGateGrid" class="gate-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BILINGUAL STRIPE CHECKOUT & CONFIRMATION -->
+    <section id="tab-checkout" class="tab-panel">
+      <div id="checkoutStage" class="checkout-layout">
+        <!-- Left: Order Summary -->
+        <div class="order-summary-card">
+          <div class="panel-head">
+            <h2>
+              <span class="en-line">Subscription Summary</span>
+              <span class="fr-line">R&eacute;sum&eacute; de l&rsquo;abonnement</span>
+            </h2>
+            <button id="backToPlansBtn" class="link-btn" type="button">Change plan / Changer de forfait</button>
+          </div>
+
+          <div id="checkoutPlanBox" class="selected-plan-box"></div>
+
+          <div class="price-breakdown" id="priceBreakdown"></div>
+
+          <div class="renewal-notice">
+            <div class="notice-en">
+              <strong>Automatic renewal notice:</strong> Your subscription renews automatically via Stripe Billing at the end of each billing cycle unless cancelled beforehand in your Customer Portal.
+            </div>
+            <div class="notice-fr">
+              <strong>Avis de renouvellement automatique :</strong> Votre abonnement se renouvelle automatiquement via Stripe Billing &agrave; la fin de chaque p&eacute;riode, sauf annulation pr&eacute;alable depuis votre portail client.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Payment Form -->
+        <div class="payment-card">
+          <div class="panel-head">
+            <h2>
+              <span class="en-line">Payment Information</span>
+              <span class="fr-line">Informations de paiement</span>
+            </h2>
+            <button id="fillTestCardBtn" class="btn-subtle" type="button">Fill test card / Carte test</button>
+          </div>
+
+          <form id="stripeCheckoutForm" class="checkout-form">
+            <div class="field-group">
+              <label for="custName">
+                <span class="en">Full name or company</span>
+                <span class="fr">Nom complet ou entreprise</span>
+              </label>
+              <input id="custName" name="custName" type="text" required placeholder="Marie-Claire Tremblay / Studio Nord" />
+            </div>
+
+            <div class="field-group">
+              <label for="custEmail">
+                <span class="en">Billing email (receipts &amp; renewal notices)</span>
+                <span class="fr">Courriel de facturation (re&ccedil;us et avis de renouvellement)</span>
+              </label>
+              <input id="custEmail" name="custEmail" type="email" required placeholder="facturation@entreprise.ca" />
+            </div>
+
+            <div class="stripe-element-box">
+              <div class="stripe-box-header">
+                <span>Card details / D&eacute;tails de la carte</span>
+                <span class="stripe-secure-tag">Stripe TLS 256-bit</span>
+              </div>
+
+              <div class="field-group">
+                <label for="cardNum">
+                  <span class="en">Card number</span>
+                  <span class="fr">Num&eacute;ro de carte</span>
+                </label>
+                <input id="cardNum" name="cardNum" type="text" inputmode="numeric" required placeholder="4242 4242 4242 4242" maxlength="19" />
+              </div>
+
+              <div class="two-col-fields">
+                <div class="field-group">
+                  <label for="cardExp">
+                    <span class="en">Expiry (MM/YY)</span>
+                    <span class="fr">Expiration (MM/AA)</span>
+                  </label>
+                  <input id="cardExp" name="cardExp" type="text" required placeholder="08/29" maxlength="5" />
+                </div>
+                <div class="field-group">
+                  <label for="cardCvc">
+                    <span class="en">Security code (CVC)</span>
+                    <span class="fr">Code de s&eacute;curit&eacute; (CVC)</span>
+                  </label>
+                  <input id="cardCvc" name="cardCvc" type="text" required placeholder="424" maxlength="4" />
+                </div>
+              </div>
+            </div>
+
+            <label class="consent-check">
+              <input id="autoRenewConsent" type="checkbox" required checked />
+              <span>
+                <span class="en-inline">I authorize recurring automatic charges via Stripe until I cancel.</span><br />
+                <span class="fr-inline">J&rsquo;autorise les pr&eacute;l&egrave;vements r&eacute;currents automatiques via Stripe jusqu&rsquo;&agrave; annulation.</span>
+              </span>
+            </label>
+
+            <button id="paySubmitBtn" class="btn-primary full-width" type="submit"></button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Confirmation Receipt Stage (Hidden until payment submitted) -->
+      <div id="confirmationStage" class="confirmation-card hidden"></div>
+    </section>
+
+    <!-- TAB 3: CUSTOMER PORTAL & STRIPE ARCHITECTURE -->
+    <section id="tab-portal" class="tab-panel">
+      <div class="portal-grid">
+        <div class="portal-card">
+          <h2>
+            <span class="en-line">Active Subscription Management</span>
+            <span class="fr-line">Gestion de l&rsquo;abonnement actif</span>
+          </h2>
+          <div id="portalSubDetails" class="portal-details"></div>
+
+          <h3 class="subhead-bilingual">
+            <span>Billing History / Historique de facturation</span>
+          </h3>
+          <div class="table-wrap">
+            <table class="billing-table">
+              <thead>
+                <tr>
+                  <th>Invoice / Facture</th>
+                  <th>Date</th>
+                  <th>Plan / Forfait</th>
+                  <th class="num">Total (CAD)</th>
+                  <th>Status / Statut</th>
+                </tr>
+              </thead>
+              <tbody id="invoiceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="portal-card arch-card">
+          <h2>
+            <span class="en-line">Production Stripe Integration Blueprint</span>
+            <span class="fr-line">Architecture d&rsquo;int&eacute;gration Stripe en production</span>
+          </h2>
+          <p class="sub-bilingual">
+            <span class="en">Drop-in implementation ready to connect to your existing website and live Stripe API keys.</span>
+            <span class="fr">Architecture pr&ecirc;te &agrave; connecter &agrave; votre site existant et &agrave; vos cl&eacute;s API Stripe de production.</span>
+          </p>
+
+          <div class="spec-block">
+            <h4>1. Stripe Products &amp; Recurring Prices</h4>
+            <p>3 Stripe Products (<code>prod_starter</code>, <code>prod_growth</code>, <code>prod_enterprise</code>) with CAD recurring monthly/annual Price IDs and metadata flags driving access entitlements.</p>
+          </div>
+
+          <div class="spec-block">
+            <h4>2. Bilingual Payment Element &amp; Server Endpoints</h4>
+            <ul>
+              <li><code>POST /api/billing/create-subscription</code> — creates Stripe Customer + Subscription with <code>payment_behavior: default_incomplete</code> and returns <code>client_secret</code> for the embedded simultaneous EN/FR payment UI.</li>
+              <li><code>POST /api/billing/portal-session</code> — opens Stripe Customer Portal or custom bilingual upgrade/cancel controls.</li>
+            </ul>
+          </div>
+
+          <div class="spec-block">
+            <h4>3. Authoritative Webhook Sync (Zero Race Conditions)</h4>
+            <ul>
+              <li><code>invoice.paid</code> — activates tier &amp; sends dual-language EN/FR confirmation email.</li>
+              <li><code>customer.subscription.updated</code> — syncs immediate upgrades/downgrades &amp; renewal dates.</li>
+              <li><code>invoice.payment_failed</code> &amp; <code>customer.subscription.deleted</code> — gracefully revokes gated features &amp; notifies customer in EN + FR.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Upgrade Prompt Modal -->
+  <div id="gateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="gateModalTitle"></h3>
+        </div>
+        <button id="closeGateModal" class="icon-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div id="gateModalBody" class="modal-body"></div>
+      <div class="modal-actions">
+        <button id="cancelGateModal" class="btn-secondary" type="button">Close / Fermer</button>
+        <button id="upgradeFromGateBtn" class="btn-primary" type="button">Upgrade plan / Passer au forfait sup&eacute;rieur</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
